@@ -817,4 +817,590 @@ let jobs = read("pricebench3_jobs", []);
 let earnings = read("pricebench3_earnings", {});
 
 function money(value) {
-  return new
+    return new Intl.NumberFormat("en-GB", {
+    style: "currency",
+    currency: "GBP",
+    maximumFractionDigits: 2
+  }).format(value);
+}
+
+function currentMonth() {
+  const now = new Date();
+  return now.getFullYear() + "-" +
+    String(now.getMonth() + 1).padStart(2, "0");
+}
+
+function taxFraction() {
+  return business.taxRate / 100;
+}
+
+function annualOverheads() {
+  return business.overheads * 12;
+}
+
+function dailyOverheads() {
+  return annualOverheads() / business.annualDays;
+}
+
+function annualIncomeTarget() {
+  return business.targetIncome * business.annualDays;
+}
+
+function monthlyIncomeTarget() {
+  return annualIncomeTarget() / 12;
+}
+
+function targetRate(days = business.annualDays) {
+  const requiredAnnualProfit =
+    annualIncomeTarget() *
+    business.people /
+    (1 - taxFraction());
+
+  return Math.ceil(
+    (requiredAnnualProfit + annualOverheads()) / days
+  );
+}
+
+function takeHome(rate) {
+  const profit =
+    (rate - dailyOverheads()) / business.people;
+
+  return profit > 0
+    ? profit * (1 - taxFraction())
+    : profit;
+}
+
+function getRates() {
+  return {
+    current: business.currentRate,
+    test: business.testRate,
+    target: targetRate()
+  };
+}
+
+function escapeHTML(value) {
+  const div = document.createElement("div");
+  div.textContent = String(value);
+  return div.innerHTML;
+}
+
+function row(label, value, highlight = false) {
+  return `
+    <div class="row ${highlight ? "yellow" : ""}">
+      <span>${label}</span>
+      <strong>${value}</strong>
+    </div>
+  `;
+}
+
+function show(page) {
+  document.querySelectorAll(".screen").forEach(screen => {
+    screen.classList.remove("active");
+  });
+
+  $(page).classList.add("active");
+
+  const navPage =
+    ["business", "holiday"].includes(page)
+    ? "more"
+    : page;
+
+  document.querySelectorAll(".bottom-nav button")
+    .forEach(button => {
+      button.classList.toggle(
+        "active",
+        button.dataset.page === navPage
+      );
+    });
+
+  if (page === "home") renderHome();
+  if (page === "price") calculate();
+  if (page === "earnings") renderEarnings();
+  if (page === "jobs") renderJobs();
+  if (page === "business") loadBusiness();
+  if (page === "holiday") calculateHoliday();
+
+  window.scrollTo(0, 0);
+}
+
+function renderHome() {
+  const target = monthlyIncomeTarget();
+  const earned = earnings[currentMonth()] || 0;
+  const percent = target > 0 ? earned / target * 100 : 0;
+
+  $("homeRate").textContent =
+    money(targetRate()) + "/day";
+
+  $("homeEarned").textContent = money(earned);
+
+  $("homeTarget").textContent =
+    "of " + money(target) + " monthly target";
+
+  $("homeProgress").style.width =
+    Math.min(100, percent) + "%";
+
+  $("homePercent").textContent =
+    Math.round(percent) + "% of target achieved";
+
+  $("homeRemaining").textContent =
+    money(Math.max(0, target - earned));
+
+  $("homeJobs").textContent =
+    jobs.filter(job => job.status === "Accepted").length;
+}
+
+function stepDays(amount) {
+  $("jobDays").value = Math.max(
+    .5,
+    (Number($("jobDays").value) || .5) + amount
+  );
+  calculate();
+}
+
+function quoteData() {
+  const days = Number($("jobDays").value);
+  const materials = Number($("materials").value);
+  const otherCosts = Number($("otherCosts").value);
+
+  if (
+    !Number.isFinite(days) ||
+    days < .5 ||
+    !Number.isFinite(materials) ||
+    materials < 0 ||
+    !Number.isFinite(otherCosts) ||
+    otherCosts < 0
+  ) {
+    return null;
+  }
+
+  const rate = getRates()[$("selectedRate").value];
+  const labour = rate * days;
+  const overhead = dailyOverheads() * days;
+  const total = labour + materials + otherCosts;
+  const profit = labour - overhead;
+
+  return {
+    days,
+    materials,
+    otherCosts,
+    rate,
+    labour,
+    overhead,
+    total,
+    profit
+  };
+}
+
+function calculate() {
+  const rates = getRates();
+  const data = quoteData();
+
+  $("rateResults").innerHTML =
+    '<div class="card-title">YOUR PRICING OPTIONS</div>' +
+    row("Current rate", money(rates.current) + "/day") +
+    row("Test rate", money(rates.test) + "/day") +
+    row("Target rate", money(rates.target) + "/day", true);
+
+  if (!data) {
+    $("quoteResults").innerHTML =
+      row("Check your duration and costs", "—");
+    return;
+  }
+
+  $("quoteResults").innerHTML =
+    '<div class="card-title">YOUR QUOTE BREAKDOWN</div>' +
+    row("Labour", money(data.labour)) +
+    row("Materials", money(data.materials)) +
+    row("Other costs", money(data.otherCosts)) +
+    row("Total quote", money(data.total), true) +
+    row("Allocated overheads", money(data.overhead)) +
+    row("Business profit before tax", money(data.profit)) +
+    row(
+      "Daily take-home per person",
+      money(takeHome(data.rate))
+    );
+}
+
+function saveQuote() {
+  const name = $("jobName").value.trim();
+  const data = quoteData();
+
+  if (!name) {
+    alert("Enter a job or customer name.");
+    return;
+  }
+
+  if (!data) {
+    alert("Please check your job duration and costs.");
+    return;
+  }
+
+  const job = {
+    id: Date.now(),
+    name,
+    ...data,
+    people: business.people,
+    status: "Quoted",
+    actualRevenue: null,
+    actualCosts: null,
+    actualDays: null
+  };
+
+  const updated = [job, ...jobs];
+
+  if (save("pricebench3_jobs", updated)) {
+    jobs = updated;
+    $("jobName").value = "";
+    show("jobs");
+  }
+}
+
+function renderEarnings() {
+  if (!$("earnMonth").value) {
+    $("earnMonth").value = currentMonth();
+  }
+
+  const month = $("earnMonth").value;
+  const target = monthlyIncomeTarget();
+  const earned = earnings[month] || 0;
+  const percent = target > 0 ? earned / target * 100 : 0;
+
+  $("monthlyTarget").textContent = money(target);
+
+  $("monthlyEarned").textContent =
+    money(earned) + " earned so far";
+
+  $("earnProgress").style.width =
+    Math.min(100, percent) + "%";
+
+  $("earnPercent").textContent =
+    Math.round(percent) + "% of target achieved";
+
+  $("earnRemaining").textContent =
+    money(Math.max(0, target - earned));
+
+  $("afterBills").textContent =
+    money(earned - business.bills);
+
+  $("earnedInput").value = earned;
+
+  const rates = getRates();
+
+  $("incomeForecast").innerHTML =
+    '<div class="card-title">MONTHLY TAKE-HOME FORECAST</div>' +
+    Object.entries(rates).map(([name, rate]) => {
+      const monthly =
+        takeHome(rate) * business.annualDays / 12;
+
+      return row(
+        name.charAt(0).toUpperCase() + name.slice(1) + " rate",
+        money(monthly),
+        name === "target"
+      );
+    }).join("") +
+    row(
+      "Target monthly income after bills",
+      money(target - business.bills)
+    );
+}
+
+function saveEarnings() {
+  const amount = Number($("earnedInput").value);
+  const month = $("earnMonth").value;
+
+  if (
+    !month ||
+    $("earnedInput").value === "" ||
+    !Number.isFinite(amount) ||
+    amount < 0
+  ) {
+    alert("Enter a valid month and earnings amount.");
+    return;
+  }
+
+  const updated = {
+    ...earnings,
+    [month]: amount
+  };
+
+  if (save("pricebench3_earnings", updated)) {
+    earnings = updated;
+    renderEarnings();
+  }
+}
+
+function renderJobs() {
+  const accepted = jobs.filter(
+    job => job.status === "Accepted"
+  );
+
+  $("acceptedValue").textContent = money(
+    accepted.reduce((sum, job) => sum + job.total, 0)
+  );
+
+  $("completedCount").textContent =
+    jobs.filter(job => job.status === "Completed").length;
+
+  if (!jobs.length) {
+    $("jobList").innerHTML = `
+      <div class="card">
+        <div class="card-body">
+          <h3>No saved jobs yet</h3>
+          <p class="muted">
+            Price your first job to start tracking your work.
+          </p>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  $("jobList").innerHTML = jobs.map(job => {
+    let actual = "";
+
+    if (job.actualRevenue !== null) {
+      const overhead =
+        job.overhead / job.days * job.actualDays;
+
+      const profit =
+        job.actualRevenue - job.actualCosts - overhead;
+
+      const margin =
+        job.actualRevenue > 0
+        ? profit / job.actualRevenue * 100
+        : null;
+
+      actual =
+        row("Actual revenue", money(job.actualRevenue)) +
+        row("Actual direct costs", money(job.actualCosts)) +
+        row("Allocated overheads", money(overhead)) +
+        row("Actual profit before tax", money(profit)) +
+        row("Profit per person", money(profit / job.people)) +
+        row(
+          "Profit margin",
+          margin === null ? "N/A" : margin.toFixed(1) + "%"
+        ) +
+        row(
+          "Difference from quoted profit",
+          money(profit - job.profit)
+        );
+    }
+
+    return `
+      <div class="job">
+        <h3>${escapeHTML(job.name)}</h3>
+        <div class="big">${money(job.total)}</div>
+
+        <div class="muted">
+          ${job.days} days · ${money(job.rate)}/day
+        </div>
+
+        ${row("Estimated profit", money(job.profit))}
+
+        <label>Job status</label>
+
+        <select onchange="changeStatus(${job.id}, this.value)">
+          ${["Quoted", "Accepted", "Completed", "Declined"]
+            .map(status => `
+              <option ${job.status === status ? "selected" : ""}>
+                ${status}
+              </option>
+            `).join("")}
+        </select>
+
+        ${actual}
+
+        <div class="job-actions">
+          <button onclick="recordActuals(${job.id})">
+            Actual costs
+          </button>
+
+          <button class="delete" onclick="deleteJob(${job.id})">
+            Delete
+          </button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function changeStatus(id, status) {
+  const updated = jobs.map(job =>
+    job.id === id ? {...job, status} : job
+  );
+
+  if (save("pricebench3_jobs", updated)) {
+    jobs = updated;
+  }
+
+  renderJobs();
+}
+
+function recordActuals(id) {
+  const job = jobs.find(item => item.id === id);
+
+  if (!job) return;
+
+  const revenue = prompt(
+    "Actual job revenue excluding VAT (£)",
+    job.actualRevenue ?? job.total
+  );
+
+  if (revenue === null) return;
+
+  const costs = prompt(
+    "Total actual direct costs, including materials but excluding overheads (£)",
+    job.actualCosts ?? job.materials + job.otherCosts
+  );
+
+  if (costs === null) return;
+
+  const days = prompt(
+    "Actual days spent on the job",
+    job.actualDays ?? job.days
+  );
+
+  if (days === null) return;
+
+  if (
+    [revenue, costs, days].some(
+      value => value.trim() === "" ||
+      !Number.isFinite(Number(value))
+    ) ||
+    Number(revenue) < 0 ||
+    Number(costs) < 0 ||
+    Number(days) <= 0
+  ) {
+    alert("Please enter valid amounts and duration.");
+    return;
+  }
+
+  const updated = jobs.map(item =>
+    item.id === id
+    ? {
+        ...item,
+        actualRevenue: Number(revenue),
+        actualCosts: Number(costs),
+        actualDays: Number(days)
+      }
+    : item
+  );
+
+  if (save("pricebench3_jobs", updated)) {
+    jobs = updated;
+    renderJobs();
+  }
+}
+
+function deleteJob(id) {
+  if (!confirm("Delete this job?")) return;
+
+  const updated = jobs.filter(job => job.id !== id);
+
+  if (save("pricebench3_jobs", updated)) {
+    jobs = updated;
+    renderJobs();
+  }
+}
+
+function stepHoliday(amount) {
+  $("holidayDays").value = Math.max(
+    0,
+    Math.min(
+      business.annualDays - 1,
+      (Number($("holidayDays").value) || 0) + amount
+    )
+  );
+
+  calculateHoliday();
+}
+
+function calculateHoliday() {
+  $("holidayDays").max = business.annualDays - 1;
+
+  const daysOff = Number($("holidayDays").value);
+
+  if (
+    !Number.isFinite(daysOff) ||
+    daysOff < 0 ||
+    daysOff >= business.annualDays
+  ) {
+    $("holidayRate").textContent = "—";
+    $("holidayResults").innerHTML =
+      row("Enter fewer additional days off", "—");
+    return;
+  }
+
+  const remaining = business.annualDays - daysOff;
+  const normalRate = targetRate();
+  const newRate = targetRate(remaining);
+
+  $("holidayRate").textContent =
+    money(newRate) + "/day";
+
+  $("holidayResults").innerHTML =
+    '<div class="card-title">YOUR HOLIDAY PLAN</div>' +
+    row("Original chargeable days", business.annualDays) +
+    row("Additional days off", daysOff) +
+    row("Remaining chargeable days", remaining) +
+    row("Annual take-home target per person", money(annualIncomeTarget())) +
+    row("Original target rate", money(normalRate)) +
+    row("New target rate", money(newRate), true) +
+    row("Extra needed per working day", money(newRate - normalRate));
+}
+
+function loadBusiness() {
+  Object.keys(defaults).forEach(key => {
+    $(key).value = business[key];
+  });
+
+  $("people").readOnly = business.setup === "sole";
+}
+
+function changeSetup() {
+  const setup = $("setup").value;
+
+  $("people").readOnly = setup === "sole";
+
+  if (setup === "sole") $("people").value = 1;
+  if (setup === "partners") $("people").value = 2;
+  if (setup === "team") $("people").value = 3;
+}
+
+$("businessForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const updated = {};
+
+  Object.keys(defaults).forEach(key => {
+    updated[key] =
+      key === "setup"
+      ? $(key).value
+      : Number($(key).value);
+  });
+
+  if (updated.setup === "sole") {
+    updated.people = 1;
+  }
+
+  if (
+    updated.setup !== "sole" &&
+    updated.people < 2
+  ) {
+    alert("Choose at least two earners for a partnership or team.");
+    return;
+  }
+
+  if (save("pricebench3_settings", updated)) {
+    business = updated;
+    show("home");
+  }
+});
+
+$("earnMonth").value = currentMonth();
+
+show("home");
+
+</script>
+</body>
+</html>
