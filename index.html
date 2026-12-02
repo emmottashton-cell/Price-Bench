@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b2342">
 <title>PriceBench</title>
 
@@ -11,17 +11,18 @@
   --navy: #0b2342;
   --yellow: #ffc400;
   --white: #ffffff;
-  --background: #f5f5f5;
-  --grey: #e9eaec;
+  --grey: #f2f4f6;
+  --border: #dce1e7;
+  --muted: #64748b;
+  --green: #16834b;
+  --red: #b42318;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
-  background: var(--background);
+  background: var(--grey);
   color: var(--navy);
   font-family: Arial, Helvetica, sans-serif;
 }
@@ -29,20 +30,21 @@ body {
 header {
   background: var(--navy);
   color: white;
-  padding: 28px 20px;
+  padding: 22px 18px;
+  border-bottom: 5px solid var(--yellow);
   text-align: center;
-  border-bottom: 6px solid var(--yellow);
 }
 
 .logo {
-  font-size: 40px;
+  font-size: 36px;
   font-weight: 900;
   font-style: italic;
   letter-spacing: -2px;
 }
 
-.logo span {
+.logo em {
   color: var(--yellow);
+  font-style: inherit;
 }
 
 .bars {
@@ -63,39 +65,168 @@ header {
 .bars i:nth-child(3) { height: 31px; }
 
 .tagline {
-  font-size: 14px;
+  font-size: 11px;
+  font-weight: 800;
   letter-spacing: 2px;
-  font-weight: bold;
-  margin-top: 10px;
+  margin-top: 8px;
 }
 
 main {
-  max-width: 540px;
+  max-width: 600px;
   margin: auto;
-  padding: 22px 16px;
+  padding: 18px 16px 110px;
 }
 
-.screen {
-  display: none;
+.screen { display: none; }
+.screen.active { display: block; }
+
+h2 {
+  margin: 5px 0 18px;
+  font-size: 25px;
+  font-weight: 900;
 }
 
-.screen.active {
+h3 {
+  margin: 0 0 10px;
+  font-size: 18px;
+}
+
+.card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 15px;
+  overflow: hidden;
+}
+
+.card-body { padding: 17px; }
+
+.card-title {
+  background: var(--navy);
+  color: white;
+  padding: 13px 16px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .5px;
+}
+
+.dark {
+  background: var(--navy);
+  color: white;
+  border: none;
+}
+
+.yellow {
+  background: var(--yellow);
+  color: var(--navy);
+}
+
+.big {
+  font-size: 36px;
+  font-weight: 900;
+  margin: 9px 0;
+  letter-spacing: -1px;
+}
+
+.small {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.dark .muted { color: #cbd5e1; }
+
+.progress {
+  height: 13px;
+  background: #dce1e7;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 15px 0 8px;
+}
+
+.dark .progress { background: #304763; }
+
+.progress span {
   display: block;
+  height: 100%;
+  background: var(--yellow);
+  border-radius: 20px;
+  transition: width .3s;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.grid .card { margin: 0; }
+
+.stat {
+  padding: 15px;
+}
+
+.stat strong {
+  display: block;
+  font-size: 24px;
+  margin-top: 7px;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 15px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.row:last-child { border-bottom: 0; }
+.row strong { text-align: right; }
+
+button, input, select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.btn {
+  width: 100%;
+  background: var(--yellow);
+  color: var(--navy);
+  border: 0;
+  border-radius: 8px;
+  padding: 16px;
+  font-weight: 900;
+  margin: 10px 0;
+}
+
+.btn.navy {
+  background: var(--navy);
+  color: white;
 }
 
 .tile {
   width: 100%;
   display: flex;
   align-items: center;
+  gap: 14px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 14px;
+  margin-bottom: 12px;
   text-align: left;
-  gap: 16px;
-  background: var(--white);
-  border: 1px solid #d4d7dc;
-  border-radius: 9px;
-  padding: 23px 16px;
-  margin-bottom: 15px;
   color: var(--navy);
-  cursor: pointer;
 }
 
 .tile.yellow {
@@ -105,184 +236,144 @@ main {
 
 .tile strong {
   display: block;
-  font-size: 24px;
-  font-weight: 900;
+  font-size: 19px;
 }
 
 .tile small {
   display: block;
-  font-size: 13px;
-  margin-top: 6px;
-  line-height: 1.4;
+  margin-top: 5px;
+  font-size: 12px;
 }
 
 .icon {
+  font-size: 27px;
   width: 38px;
-  height: 38px;
+  text-align: center;
   flex-shrink: 0;
 }
 
 .arrow {
   margin-left: auto;
-  font-size: 30px;
-  font-weight: bold;
-}
-
-h2 {
-  font-size: 27px;
-  margin: 8px 0 20px;
-  font-weight: 900;
-}
-
-h3 {
-  margin-top: 0;
+  font-size: 28px;
 }
 
 label {
   display: block;
   font-size: 14px;
-  font-weight: bold;
-  margin: 16px 0 7px;
+  font-weight: 700;
+  margin: 15px 0 7px;
 }
 
 input, select {
   width: 100%;
-  padding: 14px;
+  padding: 13px;
+  background: white;
+  color: var(--navy);
+  border: 1px solid #bdc6d1;
+  border-radius: 8px;
   font-size: 16px;
-  border: 1px solid #c8cdd3;
-  border-radius: 7px;
-  background: white;
-  color: var(--navy);
 }
 
-button {
-  font-family: inherit;
-  cursor: pointer;
-}
-
-.primary {
-  width: 100%;
-  border: none;
-  border-radius: 7px;
-  background: var(--yellow);
-  color: var(--navy);
-  font-size: 17px;
-  font-weight: 900;
-  padding: 17px;
-  margin-top: 18px;
-}
-
-.back {
-  background: none;
-  border: none;
-  color: var(--navy);
-  font-size: 15px;
-  font-weight: bold;
-  padding: 0 0 18px;
-}
-
-.card {
-  background: white;
-  border: 1px solid #d7d9dd;
-  border-radius: 9px;
-  overflow: hidden;
-  margin: 18px 0;
-}
-
-.card-title {
-  background: var(--navy);
-  color: white;
-  padding: 15px;
-  font-weight: bold;
-}
-
-.row {
+.step {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  padding: 15px;
-  border-bottom: 1px solid #e4e5e7;
-  font-size: 14px;
+  gap: 9px;
 }
 
-.row:last-child {
-  border-bottom: none;
-}
-
-.row strong {
-  text-align: right;
-}
-
-.highlight {
-  background: var(--yellow);
-  font-weight: bold;
-}
-
-.big-number {
-  font-size: 36px;
-  font-weight: 900;
-  padding: 18px 15px;
-}
-
-.stepper {
-  display: flex;
-  gap: 10px;
-}
-
-.stepper button {
-  width: 52px;
+.step button {
+  width: 48px;
   flex-shrink: 0;
   background: var(--navy);
   color: white;
-  border: none;
-  border-radius: 7px;
-  font-size: 25px;
+  border: 0;
+  border-radius: 8px;
+  font-size: 24px;
 }
 
-.stepper input {
+.step input {
   text-align: center;
-  font-size: 25px;
-  font-weight: bold;
+  font-weight: 900;
+  font-size: 23px;
 }
 
 .note {
   font-size: 12px;
-  color: #657180;
+  color: var(--muted);
   line-height: 1.6;
-  margin-top: 20px;
+  margin: 15px 2px;
 }
+
+.positive { color: var(--green); }
+.negative { color: var(--red); }
 
 .job {
   background: white;
-  border: 1px solid #d7d9dd;
+  border: 1px solid var(--border);
   border-left: 5px solid var(--yellow);
-  border-radius: 7px;
-  padding: 16px;
-  margin-bottom: 15px;
+  border-radius: 10px;
+  padding: 15px;
+  margin-bottom: 14px;
 }
 
-.job button {
-  padding: 10px 14px;
-  margin: 10px 5px 0 0;
-  border: none;
-  border-radius: 5px;
+.job-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.job-actions button {
+  flex: 1;
+  border: 0;
+  border-radius: 7px;
   background: var(--navy);
   color: white;
+  padding: 11px 6px;
+  font-size: 13px;
   font-weight: bold;
 }
 
-.job button.delete {
-  background: #eeeeee;
-  color: #a52a2a;
+.job-actions .delete {
+  background: #f1f3f5;
+  color: var(--red);
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--navy);
+  display: flex;
+  justify-content: space-around;
+  padding: 9px 3px calc(9px + env(safe-area-inset-bottom));
+  z-index: 100;
+  border-top: 3px solid var(--yellow);
+}
+
+.bottom-nav button {
+  flex: 1;
+  background: none;
+  border: 0;
+  color: #cbd5e1;
+  padding: 5px 0;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.bottom-nav button span {
+  display: block;
+  font-size: 24px;
+  margin-bottom: 5px;
+}
+
+.bottom-nav button.active {
+  color: var(--yellow);
 }
 
 footer {
   text-align: center;
-  color: #657180;
-  padding: 25px 10px;
-  font-size: 12px;
-  font-weight: bold;
+  font-size: 11px;
+  color: var(--muted);
+  padding: 15px;
 }
 </style>
 </head>
@@ -291,211 +382,405 @@ footer {
 
 <header>
   <div class="logo">
-    <span class="bars">
-      <i></i><i></i><i></i>
-    </span>Price<span>Bench</span>
+    <span class="bars"><i></i><i></i><i></i></span>
+    Price<em>Bench</em>
   </div>
-  <div class="tagline">MAKE EVERY JOB PAY.</div>
+  <div class="tagline">MAKE EVERY JOB PAY</div>
 </header>
 
 <main>
 
+<!-- HOME DASHBOARD -->
+
 <section id="home" class="screen active">
 
-  <button class="tile yellow" onclick="showScreen('pricing')">
-    <svg class="icon" viewBox="0 0 32 32"
-      fill="none" stroke="currentColor" stroke-width="2">
-      <rect x="5" y="2" width="22" height="28" rx="3"/>
-      <path d="M9 8h14M10 14h3m5 0h3M10 20h3m5 0h3M10 26h3m5 0h3"/>
-    </svg>
+  <h2>Your dashboard</h2>
+
+  <div class="card dark">
+    <div class="card-body">
+      <div class="small">YOUR TARGET DAY RATE</div>
+      <div class="big" id="homeRate">£0</div>
+      <div class="muted">What your business needs to charge per day.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <h3>This month's earnings</h3>
+      <div class="big" id="homeEarned">£0</div>
+      <div class="muted" id="homeTarget"></div>
+      <div class="progress">
+        <span id="homeProgress"></span>
+      </div>
+      <strong id="homePercent"></strong>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card stat">
+      <div class="muted">Still to earn</div>
+      <strong id="homeRemaining">£0</strong>
+    </div>
+
+    <div class="card stat">
+      <div class="muted">Active jobs</div>
+      <strong id="homeJobs">0</strong>
+    </div>
+  </div>
+
+  <button class="tile yellow" onclick="show('price')">
+    <span class="icon">▦</span>
     <div>
       <strong>Price a job</strong>
-      <small>Know what you should be charging.</small>
+      <small>Know what to charge.</small>
     </div>
     <span class="arrow">›</span>
   </button>
 
-  <button class="tile" onclick="showScreen('money')">
-    <svg class="icon" viewBox="0 0 32 32"
-      fill="none" stroke="currentColor" stroke-width="2">
-      <circle cx="16" cy="16" r="14"/>
-      <text x="9" y="23" fill="currentColor"
-        stroke="none" font-size="22">£</text>
-    </svg>
+  <button class="tile" onclick="show('earnings')">
+    <span class="icon">▥</span>
     <div>
-      <strong>My money</strong>
-      <small>See what you're actually taking home.</small>
+      <strong>My earnings</strong>
+      <small>Stay on track with your targets.</small>
     </div>
     <span class="arrow">›</span>
   </button>
 
-  <button class="tile" onclick="showScreen('jobs')">
-    <svg class="icon" viewBox="0 0 32 32"
-      fill="none" stroke="currentColor" stroke-width="2">
-      <rect x="5" y="5" width="22" height="25" rx="3"/>
-      <rect x="11" y="2" width="10" height="7" rx="2" fill="white"/>
-      <path d="m10 19 5 5 8-11"/>
-    </svg>
+  <button class="tile" onclick="show('jobs')">
+    <span class="icon">▤</span>
     <div>
       <strong>My jobs</strong>
-      <small>Track your quotes, jobs and profits.</small>
+      <small>Track quotes and actual profits.</small>
     </div>
     <span class="arrow">›</span>
   </button>
 
-  <button class="tile" onclick="showScreen('business')">
-    <svg class="icon" viewBox="0 0 32 32"
-      fill="none" stroke="currentColor" stroke-width="2">
-      <path d="M3 29V10l13-7 13 7v19z"/>
-      <path d="M12 29V18h8v11M8 12h4m8 0h4"/>
-    </svg>
+  <button class="tile" onclick="show('holiday')">
+    <span class="icon">☀</span>
     <div>
-      <strong>My business</strong>
-      <small>Set your costs, rates and income targets.</small>
+      <strong>Time off planner</strong>
+      <small>Plan a break without losing income.</small>
     </div>
     <span class="arrow">›</span>
   </button>
 
 </section>
 
-<section id="pricing" class="screen">
+<!-- PRICE A JOB -->
 
-  <button class="back" onclick="showScreen('home')">
-    ‹ Back to home
-  </button>
+<section id="price" class="screen">
 
   <h2>Price a job</h2>
 
-  <label>Job duration (days)</label>
+  <label>Job or customer name</label>
+  <input id="jobName" placeholder="e.g. Bathroom renovation">
 
-  <div class="stepper">
-    <button onclick="changeDays(-1)">−</button>
-    <input id="jobDays" type="number" min="0.5"
-      step="0.5" value="3" oninput="calculate()">
-    <button onclick="changeDays(1)">+</button>
+  <label>Job duration in days</label>
+
+  <div class="step">
+    <button onclick="stepDays(-.5)">−</button>
+    <input id="jobDays" type="number" min=".5"
+      step=".5" value="3" oninput="calculate()">
+    <button onclick="stepDays(.5)">+</button>
   </div>
 
-  <div class="card" id="priceResults"></div>
+  <label>Materials (£)</label>
+  <input id="materials" type="number" min="0"
+    step=".01" value="0" oninput="calculate()">
+
+  <label>Other direct job costs (£)</label>
+  <input id="otherCosts" type="number" min="0"
+    step=".01" value="0" oninput="calculate()">
+
+  <div class="card" id="rateResults"></div>
 
   <label>Choose your quote rate</label>
 
   <select id="selectedRate" onchange="calculate()">
+    <option value="target">Target rate</option>
     <option value="current">Current rate</option>
     <option value="test">Test rate</option>
-    <option value="target" selected>Target rate</option>
   </select>
 
-  <div class="card" id="jobResults"></div>
+  <div class="card" id="quoteResults"></div>
 
-  <label>Job or customer name</label>
-  <input id="jobName" placeholder="e.g. Kitchen renovation">
-
-  <button class="primary" onclick="saveQuote()">
+  <button class="btn" onclick="saveQuote()">
     SAVE QUOTE
   </button>
 
   <p class="note">
-    Labour pricing only. Materials and VAT are excluded.
-    Figures assume two equal business partners.
+    All prices exclude VAT. Materials and direct costs
+    are added to your labour charge at cost.
+    Day rates refer to the whole business or team.
     Tax is an adjustable planning estimate.
   </p>
 
 </section>
 
-<section id="money" class="screen">
+<!-- EARNINGS TRACKER -->
 
-  <button class="back" onclick="showScreen('home')">
-    ‹ Back to home
-  </button>
+<section id="earnings" class="screen">
 
-  <h2>My money</h2>
+  <h2>My earnings</h2>
 
-  <div id="moneyResults"></div>
+  <label>Select month</label>
+  <input id="earnMonth" type="month"
+    onchange="renderEarnings()">
+
+  <div class="card dark">
+    <div class="card-body">
+      <div class="small">MONTHLY TAKE-HOME TARGET</div>
+      <div class="big" id="monthlyTarget">£0</div>
+      <div id="monthlyEarned">£0 earned</div>
+
+      <div class="progress">
+        <span id="earnProgress"></span>
+      </div>
+
+      <strong id="earnPercent">0%</strong>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card stat">
+      <div class="muted">Still to earn</div>
+      <strong id="earnRemaining">£0</strong>
+    </div>
+
+    <div class="card stat">
+      <div class="muted">After personal bills</div>
+      <strong id="afterBills">£0</strong>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">UPDATE YOUR EARNINGS</div>
+    <div class="card-body">
+
+      <label>Total take-home earned this month (£)</label>
+      <input id="earnedInput" type="number"
+        min="0" step=".01">
+
+      <button class="btn" onclick="saveEarnings()">
+        UPDATE MY PROGRESS
+      </button>
+
+    </div>
+  </div>
+
+  <div class="card" id="incomeForecast"></div>
 
   <p class="note">
-    All take-home figures are estimated per partner,
-    based on your annual chargeable days.
+    Record your own take-home earnings after tax.
+    Each month is saved separately.
+    PriceBench does not connect to your bank.
+    All personal earnings figures are per person.
   </p>
 
 </section>
 
-<section id="jobs" class="screen">
+<!-- JOB TRACKER -->
 
-  <button class="back" onclick="showScreen('home')">
-    ‹ Back to home
-  </button>
+<section id="jobs" class="screen">
 
   <h2>My jobs</h2>
 
-  <div id="jobsList"></div>
+  <div class="grid">
+    <div class="card stat">
+      <div class="muted">Accepted work</div>
+      <strong id="acceptedValue">£0</strong>
+    </div>
 
-  <button class="primary" onclick="showScreen('pricing')">
-    + PRICE A NEW JOB
+    <div class="card stat">
+      <div class="muted">Completed jobs</div>
+      <strong id="completedCount">0</strong>
+    </div>
+  </div>
+
+  <div id="jobList"></div>
+
+  <button class="btn" onclick="show('price')">
+    + PRICE ANOTHER JOB
   </button>
 
 </section>
 
-<section id="business" class="screen">
+<!-- TIME OFF PLANNER -->
 
-  <button class="back" onclick="showScreen('home')">
-    ‹ Back to home
+<section id="holiday" class="screen">
+
+  <h2>Time off planner</h2>
+
+  <div class="card dark">
+    <div class="card-body">
+      <div class="small">YOUR NEW TARGET DAY RATE</div>
+      <div class="big" id="holidayRate">£0</div>
+      <div class="muted">
+        Maintain your planned annual income
+        while taking additional time off.
+      </div>
+    </div>
+  </div>
+
+  <label>Additional days off per year</label>
+
+  <div class="step">
+    <button onclick="stepHoliday(-1)">−</button>
+    <input id="holidayDays" type="number"
+      min="0" value="10" oninput="calculateHoliday()">
+    <button onclick="stepHoliday(1)">+</button>
+  </div>
+
+  <br>
+
+  <div class="card" id="holidayResults"></div>
+
+  <p class="note">
+    Only enter additional days off that are not already
+    included in your annual chargeable days.
+    This planner assumes the whole team takes those
+    days off together and maintains its annual income target.
+  </p>
+
+</section>
+
+<!-- MORE MENU -->
+
+<section id="more" class="screen">
+
+  <h2>More</h2>
+
+  <button class="tile" onclick="show('business')">
+    <span class="icon">⚙</span>
+    <div>
+      <strong>My business</strong>
+      <small>Business setup, costs and income targets.</small>
+    </div>
+    <span class="arrow">›</span>
   </button>
+
+  <button class="tile" onclick="show('holiday')">
+    <span class="icon">☀</span>
+    <div>
+      <strong>Time off planner</strong>
+      <small>Work out what a holiday means for your rates.</small>
+    </div>
+    <span class="arrow">›</span>
+  </button>
+
+  <div class="card">
+    <div class="card-body">
+      <h3>About PriceBench</h3>
+      <p class="muted">
+        Built for tradespeople who want to understand
+        their costs, charge properly and earn a better living.
+      </p>
+      <strong>Version 3.0 — Test version</strong>
+    </div>
+  </div>
+
+</section>
+
+<!-- BUSINESS SETTINGS -->
+
+<section id="business" class="screen">
 
   <h2>My business</h2>
 
   <form id="businessForm">
 
+    <label>Business setup</label>
+    <select id="setup" onchange="changeSetup()">
+      <option value="sole">Sole trader</option>
+      <option value="partners">Partnership</option>
+      <option value="team">Small team — equal earners</option>
+    </select>
+
+    <label>Number of equal earners</label>
+    <input id="people" type="number"
+      min="1" max="30" required>
+
     <label>Monthly business overheads (£)</label>
     <input id="overheads" type="number"
-      min="0" step="0.01" required>
+      min="0" step=".01" required>
 
-    <label>Monthly personal bills per partner (£)</label>
+    <label>Monthly personal bills per person (£)</label>
     <input id="bills" type="number"
-      min="0" step="0.01" required>
+      min="0" step=".01" required>
 
-    <label>Chargeable days per year</label>
+    <label>Chargeable business days per year</label>
     <input id="annualDays" type="number"
       min="1" max="366" required>
 
-    <label>Current business day rate (£)</label>
+    <label>Current total business day rate (£)</label>
     <input id="currentRate" type="number"
-      min="0" step="0.01" required>
+      min="0" step=".01" required>
 
-    <label>Test business day rate (£)</label>
+    <label>Test total business day rate (£)</label>
     <input id="testRate" type="number"
-      min="0" step="0.01" required>
+      min="0" step=".01" required>
 
-    <label>Desired daily take-home per partner (£)</label>
+    <label>Desired daily take-home per person (£)</label>
     <input id="targetIncome" type="number"
-      min="0" step="0.01" required>
+      min="0" step=".01" required>
 
     <label>Estimated tax allowance (%)</label>
     <input id="taxRate" type="number"
-      min="0" max="99" step="0.1" required>
+      min="0" max="80" step=".1" required>
 
-    <button class="primary" type="submit">
-      SAVE BUSINESS PROFILE
+    <button class="btn" type="submit">
+      SAVE BUSINESS SETTINGS
     </button>
 
   </form>
 
   <p class="note">
-    Your figures and saved quotes are stored locally
-    in your browser. PriceBench currently assumes
-    two equal business partners.
+    Partnership and small-team calculations assume equal
+    profit shares. Employee wages, PAYE, corporation tax
+    and individual tax allowances are not calculated.
+    Have your figures checked by an accountant before
+    relying on them commercially.
   </p>
 
 </section>
 
-<footer>
-  PRICEBENCH · BUILT FOR THE TRADE
-</footer>
+<footer>PRICEBENCH · BUILT FOR THE TRADE</footer>
 
 </main>
 
+<!-- FIXED BOTTOM NAVIGATION -->
+
+<nav class="bottom-nav">
+
+  <button data-page="home" onclick="show('home')">
+    <span>⌂</span>Home
+  </button>
+
+  <button data-page="price" onclick="show('price')">
+    <span>▦</span>Price
+  </button>
+
+  <button data-page="earnings" onclick="show('earnings')">
+    <span>▥</span>Earnings
+  </button>
+
+  <button data-page="jobs" onclick="show('jobs')">
+    <span>▤</span>Jobs
+  </button>
+
+  <button data-page="more" onclick="show('more')">
+    <span>☰</span>More
+  </button>
+
+</nav>
+
 <script>
 
+const $ = id => document.getElementById(id);
+
 const defaults = {
+  setup: "partners",
+  people: 2,
   overheads: 383,
   bills: 1600,
   annualDays: 220,
@@ -505,7 +790,7 @@ const defaults = {
   taxRate: 25
 };
 
-function readStorage(key, fallback) {
+function read(key, fallback) {
   try {
     return JSON.parse(localStorage.getItem(key)) ?? fallback;
   } catch {
@@ -513,373 +798,23 @@ function readStorage(key, fallback) {
   }
 }
 
-let business = {
-  ...defaults,
-  ...readStorage("pb2business", {})
-};
-
-let jobs = readStorage("pb2jobs", []);
-
-function store(key, value) {
+function save(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
     return true;
   } catch {
-    alert("Browser storage is unavailable. Your changes may not be saved.");
+    alert("Unable to save. Check your browser storage settings.");
     return false;
   }
 }
 
+let business = {
+  ...defaults,
+  ...read("pricebench3_settings", {})
+};
+
+let jobs = read("pricebench3_jobs", []);
+let earnings = read("pricebench3_earnings", {});
+
 function money(value) {
-  return new Intl.NumberFormat("en-GB", {
-    style: "currency",
-    currency: "GBP"
-  }).format(value);
-}
-
-function showScreen(id) {
-  document.querySelectorAll(".screen").forEach(screen => {
-    screen.classList.remove("active");
-  });
-
-  document.getElementById(id).classList.add("active");
-
-  if (id === "pricing") calculate();
-  if (id === "money") updateMoney();
-  if (id === "jobs") displayJobs();
-  if (id === "business") loadBusiness();
-
-  window.scrollTo(0, 0);
-}
-
-function dailyOverheads() {
-  return business.overheads * 12 / business.annualDays;
-}
-
-function targetRate() {
-  const tax = business.taxRate / 100;
-
-  return Math.ceil(
-    business.targetIncome * 2 / (1 - tax)
-    + dailyOverheads()
-  );
-}
-
-function getRates() {
-  return {
-    current: business.currentRate,
-    test: business.testRate,
-    target: targetRate()
-  };
-}
-
-function takeHome(rate) {
-  const profit = (rate - dailyOverheads()) / 2;
-
-  return profit > 0
-    ? profit * (1 - business.taxRate / 100)
-    : profit;
-}
-
-function changeDays(amount) {
-  const input = document.getElementById("jobDays");
-
-  input.value = Math.max(
-    0.5,
-    (Number(input.value) || 1) + amount
-  );
-
-  calculate();
-}
-
-function calculate() {
-  const days = Math.max(
-    0,
-    Number(document.getElementById("jobDays").value) || 0
-  );
-
-  const rates = getRates();
-
-  document.getElementById("priceResults").innerHTML = `
-    <div class="card-title">YOUR PRICING</div>
-
-    <div class="row">
-      <span>Current rate</span>
-      <strong>${money(rates.current)}/day<br>
-      ${money(rates.current * days)} total</strong>
-    </div>
-
-    <div class="row">
-      <span>Test rate</span>
-      <strong>${money(rates.test)}/day<br>
-      ${money(rates.test * days)} total</strong>
-    </div>
-
-    <div class="row highlight">
-      <span>Target rate</span>
-      <strong>${money(rates.target)}/day<br>
-      ${money(rates.target * days)} total</strong>
-    </div>
-  `;
-
-  const selected = document.getElementById("selectedRate").value;
-  const rate = rates[selected];
-
-  const daily = takeHome(rate);
-  const monthly = daily * business.annualDays / 12;
-
-  document.getElementById("jobResults").innerHTML = `
-    <div class="card-title">WHAT YOU TAKE HOME</div>
-
-    <div class="row">
-      <span>Total labour quote</span>
-      <strong>${money(rate * days)}</strong>
-    </div>
-
-    <div class="row">
-      <span>Job profit per partner before tax</span>
-      <strong>${money((rate - dailyOverheads()) * days / 2)}</strong>
-    </div>
-
-    <div class="row">
-      <span>Daily take-home per partner</span>
-      <strong>${money(daily)}</strong>
-    </div>
-
-    <div class="row">
-      <span>Monthly take-home</span>
-      <strong>${money(monthly)}</strong>
-    </div>
-
-    <div class="row highlight">
-      <span>Monthly money after personal bills</span>
-      <strong>${money(monthly - business.bills)}</strong>
-    </div>
-  `;
-}
-
-function updateMoney() {
-  const rates = getRates();
-
-  document.getElementById("moneyResults").innerHTML =
-    Object.entries(rates).map(([name, rate]) => {
-
-      const daily = takeHome(rate);
-      const monthly = daily * business.annualDays / 12;
-      const annual = daily * business.annualDays;
-
-      return `
-        <div class="card">
-          <div class="card-title">
-            ${name.toUpperCase()} RATE
-          </div>
-
-          <div class="big-number">
-            ${money(rate)}/day
-          </div>
-
-          <div class="row">
-            <span>Daily take-home</span>
-            <strong>${money(daily)}</strong>
-          </div>
-
-          <div class="row">
-            <span>Monthly take-home</span>
-            <strong>${money(monthly)}</strong>
-          </div>
-
-          <div class="row">
-            <span>Annual take-home</span>
-            <strong>${money(annual)}</strong>
-          </div>
-
-          <div class="row highlight">
-            <span>Monthly money after bills</span>
-            <strong>${money(monthly - business.bills)}</strong>
-          </div>
-        </div>
-      `;
-    }).join("");
-}
-
-function saveQuote() {
-  const name = document.getElementById("jobName").value.trim();
-  const days = Number(document.getElementById("jobDays").value);
-  const selected = document.getElementById("selectedRate").value;
-
-  if (!name) {
-    alert("Please enter a job name.");
-    return;
-  }
-
-  if (!Number.isFinite(days) || days <= 0) {
-    alert("Please enter a valid job duration.");
-    return;
-  }
-
-  const rate = getRates()[selected];
-
-  jobs.unshift({
-    id: Date.now(),
-    name: name,
-    days: days,
-    rate: rate,
-    total: rate * days,
-    overhead: dailyOverheads() * days,
-    status: "Quoted",
-    actualRevenue: null,
-    actualCosts: null
-  });
-
-  store("pb2jobs", jobs);
-
-  document.getElementById("jobName").value = "";
-
-  showScreen("jobs");
-}
-
-function escapeHTML(text) {
-  const element = document.createElement("div");
-  element.textContent = String(text);
-  return element.innerHTML;
-}
-
-function displayJobs() {
-  const list = document.getElementById("jobsList");
-
-  if (jobs.length === 0) {
-    list.innerHTML = `
-      <div class="card">
-        <div class="row">No saved jobs yet.</div>
-      </div>
-    `;
-    return;
-  }
-
-  list.innerHTML = jobs.map(job => `
-    <div class="job">
-
-      <h3>${escapeHTML(job.name)}</h3>
-
-      <p>${job.days} days · ${money(job.rate)}/day</p>
-
-      <h2>${money(job.total ?? job.rate * job.days)}</h2>
-
-      <label>Job status</label>
-
-      <select onchange="changeStatus(${job.id}, this.value)">
-        ${["Quoted", "Accepted", "Completed", "Declined"]
-          .map(status => `
-            <option ${job.status === status ? "selected" : ""}>
-              ${status}
-            </option>
-          `).join("")}
-      </select>
-
-      ${job.actualRevenue != null ? `
-        <p>
-          Actual profit per partner before tax:
-          <strong>
-            ${money(
-              (job.actualRevenue - job.actualCosts - job.overhead) / 2
-            )}
-          </strong>
-        </p>
-      ` : ""}
-
-      <button onclick="recordActuals(${job.id})">
-        Actual costs
-      </button>
-
-      <button class="delete" onclick="deleteJob(${job.id})">
-        Delete
-      </button>
-
-    </div>
-  `).join("");
-}
-
-function changeStatus(id, status) {
-  const job = jobs.find(item => item.id === id);
-
-  if (!job) return;
-
-  job.status = status;
-
-  store("pb2jobs", jobs);
-}
-
-function recordActuals(id) {
-  const job = jobs.find(item => item.id === id);
-
-  if (!job) return;
-
-  const revenue = prompt(
-    "Actual job revenue excluding VAT (£)",
-    job.actualRevenue ?? job.total ?? job.rate * job.days
-  );
-
-  if (revenue === null || revenue.trim() === "") return;
-
-  const costs = prompt(
-    "Actual direct job costs, excluding business overheads (£)",
-    job.actualCosts ?? 0
-  );
-
-  if (costs === null || costs.trim() === "") return;
-
-  if (
-    !Number.isFinite(Number(revenue)) ||
-    !Number.isFinite(Number(costs)) ||
-    Number(revenue) < 0 ||
-    Number(costs) < 0
-  ) {
-    alert("Please enter valid amounts.");
-    return;
-  }
-
-  job.actualRevenue = Number(revenue);
-  job.actualCosts = Number(costs);
-
-  store("pb2jobs", jobs);
-
-  displayJobs();
-}
-
-function deleteJob(id) {
-  if (!confirm("Delete this job?")) return;
-
-  jobs = jobs.filter(job => job.id !== id);
-
-  store("pb2jobs", jobs);
-
-  displayJobs();
-}
-
-function loadBusiness() {
-  Object.keys(defaults).forEach(key => {
-    document.getElementById(key).value = business[key];
-  });
-}
-
-document.getElementById("businessForm")
-  .addEventListener("submit", function(event) {
-
-    event.preventDefault();
-
-    Object.keys(defaults).forEach(key => {
-      business[key] = Number(
-        document.getElementById(key).value
-      );
-    });
-
-    store("pb2business", business);
-
-    showScreen("home");
-  });
-
-</script>
-
-</body>
-</html>
-                  
+  return new
